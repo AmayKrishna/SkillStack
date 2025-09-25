@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillStack</title>
+<style>
+  body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #43cea2, #185a9d);
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    margin: 0;
+    min-height: 80vh;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 800px;
+    text-align: center;
+    background: #f0f4f8;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    position: relative;
+  }
+
+  .main-title { font-size: 1.8rem; color: #00b894; margin-bottom: 10px; }
+  .sub-title { font-size: 1.2rem; color: #2d3436; margin-bottom: 20px; }
+
+  .form-wrapper {
+    display: flex;
+    gap: 15px;
+    justify-content:flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .box {
+    background: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    flex: 1 1 250px;
+    max-width: 350px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .box h3 { margin-top: 0; color: #00b894; font-size: 1rem; }
+
+  input, select, textarea {
+    padding: 8px;
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  button {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .center-btn {
+    display: block;
+    margin: 8px auto;
+    width: auto;
+  }
+
+  button[type="submit"] { background: #00b894; color: #fff; }
+  button[type="submit"]:hover { background: #009973; }
+
+  .clear-btn { background: #0984e3; color: #fff; }
+  .clear-btn:hover { background: #0867b3; }
+
+  .delete-btn {
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .delete-btn:hover { background: #e74c3c; }
+
+  #suggestBtn {
+    width: auto;
+    padding: 6px 10px;
+    background: #f28900a1;
+    color: #2d3436;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #suggestBtn:hover { background: #f28900; }
+
+  #importBtn {
+    width: auto;
+    padding: 6px 10px;
+    background: #6c5ce7a1;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #importBtn:hover { background: #6c5ce7; }
+
+  #weeklySummaryBtn {
+    background: #fdcb6e;
+    color: #2d3436;
+  }
+  #weeklySummaryBtn:hover { background: #e1b650; }
+
+  .skill-list { list-style: none; padding: 0; text-align: left; font-size: 13px; }
+  .skill-list li {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #e0f7fa; padding: 10px; margin-bottom: 8px;
+    border-left: 6px solid #00b894; border-radius: 6px; flex-wrap: wrap;
+  }
+
+  .skill-info { flex: 1; }
+
+  .field-group { display: flex; flex-direction: column; gap: 8px; }
+  .field-inline { display: flex; gap: 5px; }
+  .field-inline input { flex: 1; }
+
+  /* --- Weekly Summary Box --- */
+  #weeklySummaryBox {
+    display: none;
+    position: relative;
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    text-align: left;
+    font-size: 14px;
+  }
+
+  #closeSummary {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: #c0392b;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    line-height: 25px;
+    text-align: center;
+  }
+  #closeSummary:hover { background: #e74c3c; }
+
+  .summary-item {
+    padding: 10px;
+    border-left: 5px solid #00b894;
+    margin-bottom: 10px;
+    background: #f0f9f9;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1 class="main-title">SkillStack</h1>
+  <h2 class="sub-title">My Skills</h2>
+
+  <!-- Import Course Box -->
+  <div class="box" style="margin-bottom: 20px;">
+    <h3>Import Course from URL</h3>
+    <div class="field-inline">
+      <input id="courseUrl" placeholder="Paste course URL">
+      <button type="button" id="importBtn">Import</button>
+    </div>
+  </div>
+
+  <!-- Skill Form -->
+  <form id="skillForm">
+    <div class="form-wrapper">
+      <div class="box">
+        <h3>Skill Info</h3>
+        <div class="field-inline">
+          <input id="name" placeholder="Skill Name" required>
+          <button type="button" id="suggestBtn">Suggest</button>
+        </div>
+        <div class="field-group">
+          <input id="platform" placeholder="Platform" required>
+          <input id="resource_type" placeholder="Resource Type" required>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Progress Tracking</h3>
+        <div class="field-group">
+          <select id="status">
+            <option value="started">Started</option>
+            <option value="in-progress">In-progress</option>
+            <option value="completed">Completed</option>
+          </select>
+          <input type="number" id="hours" placeholder="Hours Spent" min="0" value="0">
+          <textarea id="notes" placeholder="Notes"></textarea>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button type="submit" class="center-btn">Add Skill</button>
+  </form>
+
+  <button class="clear-btn center-btn" id="clearBtn">Refresh (Clear List)</button>
+  <button class="center-btn" id="weeklySummaryBtn">Weekly Summary</button>
+
+  <!-- Weekly Summary Display -->
+  <div id="weeklySummaryBox">
+    <button id="closeSummary">&times;</button>
+    <h3 style="margin-top:0;color:#00b894">Weekly Learning Summary</h3>
+    <div id="summaryContent"></div>
+  </div>
+
+  <ul id="skillList" class="skill-list"></ul>
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:5001/skills";
+const skillForm = document.getElementById("skillForm");
+const nameInput = document.getElementById("name");
+const platformInput = document.getElementById("platform");
+const resourceInput = document.getElementById("resource_type");
+const statusInput = document.getElementById("status");
+const hoursInput = document.getElementById("hours");
+const notesInput = document.getElementById("notes");
+const difficultyInput = document.getElementById("difficulty");
+const suggestBtn = document.getElementById("suggestBtn");
+const clearBtn = document.getElementById("clearBtn");
+const list = document.getElementById("skillList");
+const courseUrlInput = document.getElementById("courseUrl");
+const importBtn = document.getElementById("importBtn");
+const weeklyBtn = document.getElementById("weeklySummaryBtn");
+const summaryBox = document.getElementById("weeklySummaryBox");
+const summaryContent = document.getElementById("summaryContent");
+const closeSummary = document.getElementById("closeSummary");
+
+// -------- Categorization Logic --------
+function categorizeSkill(name, resource_type, notes) {
+    const n = name.toLowerCase();
+    const r = resource_type.toLowerCase();
+    const t = notes.toLowerCase();
+    let category = "Other";
+
+    if (n.includes("python") || t.includes("python")) category = "Programming";
+    else if (n.includes("javascript") || t.includes("javascript")) category = "Programming";
+    else if (n.includes("machine learning") || t.includes("ml")) category = "AI/ML";
+    else if (r.includes("course")) category = "Course";
+    else if (r.includes("video") || t.includes("lecture")) category = "Video";
+    else if (r.includes("book")) category = "Book";
+    else if (t.includes("project")) category = "Project";
+
+    return category;
+}
+
+// Load skills
+function loadSkills() {
+  fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+      // Temporary dummy if empty
+      if (!data.length) {
+        data = [{
+          name: "Python Basics",
+          platform: "Udemy",
+          resource_type: "Course",
+          status: "started",
+          hours: 0,
+          notes: "",
+          difficulty: "medium",
+          id: 0
+        }];
+      }
+
+      console.log("Fetched skills:", data);
+
+      list.innerHTML = "";
+      data.forEach(s => {
+        const li = document.createElement("li");
+        const category = categorizeSkill(s.name, s.resource_type, s.notes);
+
+        const span = document.createElement("span");
+        span.className = "skill-info";
+        span.innerHTML = `<strong>${s.name}</strong> [${category}] - ${s.platform} (${s.resource_type})<br>
+                          Status: ${s.status}, Hours: ${s.hours}, Difficulty: ${s.difficulty}<br>
+                          Notes: ${s.notes}`;
+        li.appendChild(span);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.className = "delete-btn";
+        delBtn.addEventListener("click", () => {
+          if (s.id) fetch(`${API_URL}/${s.id}`, { method: "DELETE" }).then(() => loadSkills());
+          else li.remove(); // for dummy skills
+        });
+        li.appendChild(delBtn);
+
+        list.appendChild(li);
+      });
+    });
+}
+
+// Add skill
+skillForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const skill = {
+    name: nameInput.value,
+    platform: platformInput.value,
+    resource_type: resourceInput.value,
+    status: statusInput.value,
+    hours: parseInt(hoursInput.value),
+    notes: notesInput.value,
+    difficulty: difficultyInput.value
+  };
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(skill)
+  })
+  .then(() => {
+    skillForm.reset();
+    statusInput.value = "started";
+    difficultyInput.value = "medium";
+    loadSkills();
+  });
+});
+
+// Refresh button
+clearBtn.addEventListener("click", () => {
+  skillForm.reset();
+  statusInput.value = "started";
+  difficultyInput.value = "medium";
+  courseUrlInput.value = "";
+  platformInput.value = "";
+  resourceInput.value = "";
+  notesInput.value = "";
+  loadSkills();
+});
+
+// Suggest skill
+suggestBtn.addEventListener("click", () => {
+  const skillName = nameInput.value.trim();
+  if (!skillName) return alert("Enter a skill name first.");
+  fetch("http://127.0.0.1:5001/recommend", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: skillName })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.platform && !platformInput.value) platformInput.value = data.platform;
+    if(data.resource_type && !resourceInput.value) resourceInput.value = data.resource_type;
+  });
+});
+
+// Import course
+importBtn.addEventListener("click", () => {
+  const url = courseUrlInput.value.trim();
+  if(!url) return alert("Enter a course URL first.");
+
+  fetch("http://127.0.0.1:5001/import_course", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.error) return alert("Error: " + data.error);
+    nameInput.value = data.name || "";
+    platformInput.value = data.platform || "";
+    resourceInput.value = data.resource_type || "";
+    notesInput.value = data.notes || "";
+  });
+});
+
+// Weekly Summary
+weeklyBtn.addEventListener("click", () => {
+  fetch("http://127.0.0.1:5001/weekly_summary")
+    .then(res => res.json())
+    .then(data => {
+      if (!data.summary || data.summary.length === 0) {
+        summaryContent.innerHTML = "<p>No skills added in the last 7 days.</p>";
+      } else {
+        let html = `<p><strong>Week:</strong> ${new Date(data.week_start).toLocaleDateString()} - ${new Date(data.week_end).toLocaleDateString()}</p>`;
+        data.summary.forEach(s => {
+          const category = categorizeSkill(s.name, s.resource_types[0] || "", "");
+          html += `<div class="summary-item">
+            <strong>${s.name}</strong> [${category}]<br>
+            Hours: ${s.hours_spent}, Times Tracked: ${s.times_tracked}<br>
+            Platforms: ${s.platforms.join(", ")}<br>
+            Resource Types: ${s.resource_types.join(", ")}<br>
+            Status: ${Object.entries(s.status_breakdown).map(e => `${e[0]}: ${e[1]}`).join(", ")}<br>
+            Difficulty: ${Object.entries(s.difficulty_breakdown).map(e => `${e[0]}: ${e[1]}`).join(", ")}
+          </div>`;
+        });
+        summaryContent.innerHTML = html;
+      }
+      summaryBox.style.display = "block";
+    });
+});
+
+// Close Summary Box
+closeSummary.addEventListener("click", () => summaryBox.style.display = "none");
+
+loadSkills();
+</script>
+</body>
+</html>
